@@ -3,58 +3,111 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Saltice • Autonomous Agent Console</title>
+  <title>CodeSalt • Autonomous Agent Console</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
-      --bg-base: #050507;
-      --bg-surface: rgba(18, 18, 22, 0.72);
-      --bg-card: rgba(255, 255, 255, 0.035);
-      --bg-card-hover: rgba(255, 255, 255, 0.06);
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(255, 255, 255, 0.22);
-      --border-active: rgba(255, 255, 255, 0.4);
-      --accent-white: #ffffff;
-      --text-main: #ffffff;
-      --text-muted: #a1a1aa;
-      --text-dim: #71717a;
-      --user-bubble: rgba(255, 255, 255, 0.06);
-      --user-border: rgba(255, 255, 255, 0.14);
-      --agent-bubble: rgba(16, 16, 20, 0.78);
-      --agent-border: rgba(255, 255, 255, 0.09);
-      --glass-blur: 24px;
-      --accent-glow: rgba(255, 255, 255, 0.15);
-      --success-glow: #10b981;
-      --warning-glow: #f59e0b;
-      --danger-glow: #ef4444;
-      --live-badge-bg: rgba(255, 255, 255, 0.08);
-      --live-border: rgba(255, 255, 255, 0.16);
+      /* VS Code Midnight Lavender Theme (Default - Matched to CodeSalt Mascot) */
+      --bg-base: #14121E;
+      --bg-sidebar: #1B1829;
+      --bg-surface: #1E1B2E;
+      --bg-card: #221F33;
+      --bg-hover: #2A2640;
+      --bg-card-hover: #2E2A47;
+
+      --accent-primary: #8F7CE8;
+      --accent-secondary: #F5C469;
+      --accent-contrast: #14121E;
+      --accent-white: #8F7CE8;
+
+      --text-main: #FAF7F2;
+      --text-muted: #A9A2C4;
+      --text-dim: #7C7599;
+
+      --border-subtle: #2F2A45;
+      --border-hover: #8F7CE8;
+      --border-active: #A78BFA;
+
+      --user-bubble: #26213B;
+      --user-border: #3E3663;
+      --agent-bubble: #1B1829;
+      --agent-border: #2F2A45;
+
+      --code-bg: #100E18;
+      --code-border: #2F2A45;
+      --code-text: #EAE4FF;
+      --inline-code-bg: #2A2542;
+
+      --select-option-bg: #1B1829;
+      --select-option-text: #FAF7F2;
+
+      --glass-blur: 16px;
+      --accent-glow: rgba(143, 124, 232, 0.22);
+      --success-glow: #4ADE80;
+      --warning-glow: #F5C469;
+      --danger-glow: #F87171;
+      --live-badge-bg: #26213B;
+      --live-border: #3E3663;
+
+      --shadow-sidebar: 4px 0 24px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.25);
+      --shadow-float: 0 8px 32px rgba(0, 0, 0, 0.35);
+      --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.55);
+      --modal-backdrop: rgba(10, 8, 18, 0.72);
     }
 
-    /* Clean Frosted Pearl Light Theme */
+    /* Sandstone Light Theme (Optional Switch) */
     body.light-theme {
-      --bg-base: #f5f6f9;
-      --bg-surface: rgba(255, 255, 255, 0.85);
-      --bg-card: rgba(0, 0, 0, 0.03);
-      --bg-card-hover: rgba(0, 0, 0, 0.06);
-      --border-subtle: rgba(0, 0, 0, 0.08);
-      --border-hover: rgba(0, 0, 0, 0.2);
-      --border-active: rgba(0, 0, 0, 0.35);
-      --accent-white: #000000;
-      --text-main: #09090b;
-      --text-muted: #52525b;
-      --text-dim: #71717a;
-      --user-bubble: rgba(0, 0, 0, 0.05);
-      --user-border: rgba(0, 0, 0, 0.12);
-      --agent-bubble: rgba(255, 255, 255, 0.95);
-      --agent-border: rgba(0, 0, 0, 0.08);
-      --glass-blur: 20px;
-      --accent-glow: rgba(0, 0, 0, 0.08);
-      --live-badge-bg: rgba(0, 0, 0, 0.06);
-      --live-border: rgba(0, 0, 0, 0.12);
+      --bg-base: #F7F5F0;
+      --bg-sidebar: #EFEBE2;
+      --bg-surface: #FFFEFA;
+      --bg-card: #FFFEFA;
+      --bg-hover: #E8EDE3;
+      --bg-card-hover: #E8EDE3;
+
+      --accent-primary: #6D5BD0;
+      --accent-secondary: #8F7CE8;
+      --accent-contrast: #FFFEFA;
+      --accent-white: #6D5BD0;
+
+      --text-main: #1E1B2E;
+      --text-muted: #67627A;
+      --text-dim: #7C7599;
+
+      --border-subtle: #E3DED2;
+      --border-hover: #8F7CE8;
+      --border-active: #6D5BD0;
+
+      --user-bubble: #EDE9FE;
+      --user-border: #DDD6FE;
+      --agent-bubble: #FFFEFA;
+      --agent-border: #E3DED2;
+
+      --code-bg: #EFEBE2;
+      --code-border: #E3DED2;
+      --code-text: #1E1B2E;
+      --inline-code-bg: #EFEBE2;
+
+      --select-option-bg: #FFFEFA;
+      --select-option-text: #1E1B2E;
+
+      --glass-blur: 16px;
+      --accent-glow: rgba(109, 91, 208, 0.18);
+      --success-glow: #16a34a;
+      --warning-glow: #d97706;
+      --danger-glow: #dc2626;
+      --live-badge-bg: #EDE9FE;
+      --live-border: #DDD6FE;
+
+      --shadow-sidebar: 4px 0 20px rgba(30, 27, 46, 0.06);
+      --shadow-card: 0 2px 10px rgba(30, 27, 46, 0.05);
+      --shadow-float: 0 6px 24px rgba(30, 27, 46, 0.08);
+      --shadow-modal: 0 16px 40px rgba(30, 27, 46, 0.14);
+      --modal-backdrop: rgba(30, 27, 46, 0.35);
     }
 
     * {
@@ -66,7 +119,7 @@
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg-base);
       color: var(--text-main);
       height: 100vh;
@@ -95,7 +148,7 @@
       width: 320px;
       min-width: 300px;
       height: 100vh;
-      background: var(--bg-surface);
+      background: var(--bg-sidebar);
       backdrop-filter: blur(var(--glass-blur));
       -webkit-backdrop-filter: blur(var(--glass-blur));
       border-right: 1px solid var(--border-subtle);
@@ -103,7 +156,7 @@
       flex-direction: column;
       z-index: 10;
       padding: 20px 16px;
-      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--shadow-sidebar);
       transition: background 0.25s ease, border-color 0.25s ease;
     }
 
@@ -170,20 +223,20 @@
       gap: 8px;
       width: 100%;
       padding: 11px 16px;
-      background: var(--accent-white);
-      border: 1px solid var(--accent-white);
+      background: var(--accent-primary);
+      border: 1px solid var(--accent-primary);
       border-radius: 10px;
-      color: var(--bg-base);
+      color: var(--accent-contrast);
       font-weight: 600;
       font-size: 0.88rem;
       cursor: pointer;
       transition: all 0.15s ease;
       margin-bottom: 14px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      box-shadow: var(--shadow-card);
     }
     .btn-new-chat:hover {
       transform: translateY(-1px);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      box-shadow: var(--shadow-float);
       filter: brightness(0.95);
     }
 
@@ -219,7 +272,7 @@
       color: var(--text-main);
     }
     .workspace-path {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
       font-size: 0.74rem;
       color: var(--text-muted);
       white-space: nowrap;
@@ -259,8 +312,8 @@
       border-color: var(--border-active);
     }
     .select-glass option {
-      background: #121214;
-      color: #ffffff;
+      background: var(--select-option-bg);
+      color: var(--select-option-text);
     }
 
     /* Sessions History */
@@ -317,7 +370,7 @@
       justify-content: space-between;
       font-size: 0.67rem;
       color: var(--text-dim);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
     }
     .btn-delete-session {
       position: absolute;
@@ -369,7 +422,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       color: var(--text-muted);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -457,6 +510,9 @@
       color: var(--text-main);
       cursor: pointer;
       transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .chip:hover {
       border-color: var(--border-hover);
@@ -490,33 +546,33 @@
       border: 1px solid var(--user-border);
       color: var(--text-main);
       border-bottom-right-radius: 3px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      box-shadow: var(--shadow-card);
     }
     .bubble.agent {
       background: var(--agent-bubble);
       border: 1px solid var(--agent-border);
       color: var(--text-main);
       border-bottom-left-radius: 3px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow-float);
       backdrop-filter: blur(var(--glass-blur));
       -webkit-backdrop-filter: blur(var(--glass-blur));
     }
 
     /* Markdown Code & Content */
     .bubble.agent pre {
-      background: #09090c;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
       border-radius: 8px;
       padding: 12px;
       margin: 12px 0;
       overflow-x: auto;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
       font-size: 0.83rem;
-      color: #f4f4f5;
+      color: var(--code-text);
     }
     .bubble.agent code {
-      font-family: 'JetBrains Mono', monospace;
-      background: rgba(255, 255, 255, 0.08);
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
+      background: var(--inline-code-bg);
       padding: 2px 6px;
       border-radius: 4px;
       font-size: 0.85em;
@@ -548,7 +604,7 @@
       align-items: center;
       gap: 6px;
       font-size: 0.72rem;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
       color: var(--text-main);
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -564,7 +620,7 @@
       border: 1px solid var(--live-border);
       border-radius: 12px;
       padding: 14px 16px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      box-shadow: var(--shadow-float);
       backdrop-filter: blur(var(--glass-blur));
       margin-bottom: 8px;
       animation: fadeIn 0.2s ease;
@@ -592,7 +648,7 @@
       gap: 8px;
     }
     .live-badge {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
       font-size: 0.68rem;
       padding: 2px 7px;
       border-radius: 10px;
@@ -629,7 +685,7 @@
       border-left: 2px solid var(--warning-glow);
     }
     .live-step-item.tool {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
       border-left: 2px solid #3b82f6;
     }
     .live-step-item.browser {
@@ -645,7 +701,7 @@
       word-break: break-word;
     }
     .live-step-time {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Fira Code', 'Cascadia Code', monospace;
       font-size: 0.65rem;
       color: var(--text-dim);
       flex-shrink: 0;
@@ -746,7 +802,7 @@
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 10px 14px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      box-shadow: var(--shadow-float);
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     .input-box-wrapper:focus-within {
@@ -773,9 +829,9 @@
       width: 36px;
       height: 36px;
       border-radius: 8px;
-      background: var(--accent-white);
+      background: var(--accent-primary);
       border: none;
-      color: var(--bg-base);
+      color: var(--accent-contrast);
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -798,7 +854,7 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: var(--modal-backdrop);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       z-index: 100;
@@ -814,7 +870,7 @@
       max-width: 540px;
       width: 100%;
       padding: 24px;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+      box-shadow: var(--shadow-modal);
       backdrop-filter: blur(28px);
       position: relative;
       animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -865,6 +921,9 @@
       color: var(--text-main);
       cursor: pointer;
       transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .tag-pill:hover, .tag-pill.selected {
       background: var(--bg-card-hover);
@@ -894,8 +953,8 @@
       gap: 10px;
     }
     .btn-primary {
-      background: var(--accent-white);
-      color: var(--bg-base);
+      background: var(--accent-primary);
+      color: var(--accent-contrast);
       border: none;
       border-radius: 8px;
       padding: 9px 16px;
@@ -941,7 +1000,7 @@
       padding: 10px 14px;
       font-size: 0.82rem;
       color: var(--text-main);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--shadow-float);
       backdrop-filter: blur(20px);
       pointer-events: auto;
       animation: toastIn 0.2s ease;
@@ -968,7 +1027,8 @@
   <div id="sidebar">
     <div class="brand">
       <div class="brand-title">
-        <span>⚡ Saltice</span>
+        <img src="favicon.png" alt="CodeSalt" style="width: 24px; height: 24px; border-radius: 6px; object-fit: cover; background: #FAF7F2; padding: 1px;">
+        <span>Code<span style="color: var(--accent-primary);">Salt</span></span>
       </div>
       <div class="brand-badge">
         <div class="pulse-dot"></div>
@@ -994,19 +1054,27 @@
     <div class="mode-select-group">
       <label class="mode-label">Engine Mode</label>
       <select id="mode-select" class="select-glass">
-        <option value="builder" selected>⚡ Builder (Autonomous Loop)</option>
-        <option value="local">💻 Local Offline (Ollama / LM Studio)</option>
-        <option value="gemini">🌐 Gemini 2.0 (High Quota Cloud)</option>
-        <option value="mistral">⚡ Mistral / Codestral</option>
-        <option value="groq">⚡ Groq Ultra-Fast</option>
-        <option value="openrouter">🚀 OpenRouter Gateway</option>
+        <option value="builder" selected>Builder Mode (All Cloud APIs + Subagents + AST)</option>
+        <option value="swarm">Swarm Mode (Architect + Coder + Reviewer + Executor)</option>
+        <option value="council">Council Mode (Multi-Agent Debate &amp; Consensus)</option>
+        <option value="gemini">Gemini Solo (Google Cloud API)</option>
+        <option value="groq">Groq Solo (Qwen 3.8 Ultra-Fast)</option>
+        <option value="cloudflare">Cloudflare Workers AI (Qwen 2.5 Coder 32B)</option>
+        <option value="openrouter">OpenRouter Gateway (Cloud Models)</option>
+        <option value="cohere">Cohere Solo (Command-R)</option>
+        <option value="nvidia_nim">NVIDIA NIM Solo (Nemotron Cloud)</option>
+        <option value="huggingface">Hugging Face Serverless API</option>
+        <option value="mistral">Mistral / Codestral API</option>
+        <option value="cerebras">Cerebras Wafer-Scale API</option>
+        <option value="sambanova">SambaNova Cloud API</option>
+        <option value="local">Local Offline (Ollama / LM Studio)</option>
       </select>
     </div>
 
     <!-- Sessions History List -->
     <div class="history-title">
       <span>Chat History</span>
-      <span id="session-count" style="font-family: 'JetBrains Mono', monospace; color: var(--text-dim);">0</span>
+      <span id="session-count" style="font-family: 'Fira Code', 'Cascadia Code', monospace; color: var(--text-dim);">0</span>
     </div>
     <div class="sessions-list" id="sessions-list">
       <!-- Session items rendered dynamically -->
@@ -1026,23 +1094,27 @@
       <div class="top-actions">
         <!-- Anti-Pattern Constraints Manager -->
         <button class="btn-top" onclick="openAntiPatternsModal()" title="View and configure learned negative feedback constraints">
-          <span>🛡️ Anti-Patterns</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span>Anti-Patterns</span>
           <span class="badge-counter" id="anti-pattern-counter">3</span>
         </button>
 
         <!-- Telemetry Modal Trigger -->
         <button class="btn-top" onclick="openTelemetryModal()" title="View runtime telemetry & browser status">
-          <span>📊 Telemetry</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <span>Telemetry</span>
         </button>
 
         <!-- Open in Browser Preview Trigger -->
         <button class="btn-top" onclick="openCurrentInBrowser()" title="Open active web application in your desktop browser">
-          <span>🌐 Preview</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+          <span>Preview</span>
         </button>
 
         <!-- Theme Toggle Switch -->
         <button class="btn-top" id="btn-theme-toggle" onclick="toggleTheme()" title="Switch Light/Dark Mode">
-          <span>🌙 Dark</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <span>VS Code</span>
         </button>
       </div>
     </div>
@@ -1050,14 +1122,28 @@
     <!-- Chat Container -->
     <div class="chat-container" id="chat-container">
       <div class="empty-state" id="empty-state">
-        <div class="empty-icon">⚡</div>
-        <h2 class="empty-title">Saltice Autonomous Engineering</h2>
+        <div class="empty-icon">
+          <img src="mascot.png" alt="CodeSalt Mascot" style="width: 190px; height: auto; border-radius: 16px; background: #FAF7F2; padding: 10px 14px; box-shadow: 0 10px 30px rgba(143, 124, 232, 0.22); border: 1px solid var(--border-subtle);">
+        </div>
+        <h2 class="empty-title">CodeSalt Autonomous Engineering</h2>
         <p class="empty-desc">Reinforcement-learning equipped agent. Provide instructions, give negative feedback to steer anti-patterns, and watch real-time tool execution.</p>
         <div class="quick-chips">
-          <div class="chip" onclick="quickPrompt('Create a modern Glassy Dark Pomodoro Timer with start, pause, and alarm sound.')">⏱️ Glassy Pomodoro</div>
-          <div class="chip" onclick="quickPrompt('Build a clean HTML dino jumping canvas game with smooth physics and high scores.')">🎮 Dino Jump Game</div>
-          <div class="chip" onclick="quickPrompt('Audit the current workspace files, verify DOM health, and create an implementation plan.')">🔍 Audit Workspace</div>
-          <div class="chip" onclick="quickPrompt('Refactor code in active project using Andrej Karpathy simplicity rules.')">🛠️ Karpathy Simplicity</div>
+          <div class="chip" onclick="quickPrompt('Create a modern Glassy Dark Pomodoro Timer with start, pause, and alarm sound.')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>Glassy Pomodoro</span>
+          </div>
+          <div class="chip" onclick="quickPrompt('Build a clean HTML dino jumping canvas game with smooth physics and high scores.')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span>Dino Jump Game</span>
+          </div>
+          <div class="chip" onclick="quickPrompt('Audit the current workspace files, verify DOM health, and create an implementation plan.')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span>Audit Workspace</span>
+          </div>
+          <div class="chip" onclick="quickPrompt('Refactor code in active project using Andrej Karpathy simplicity rules.')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+            <span>Karpathy Simplicity</span>
+          </div>
         </div>
       </div>
     </div>
@@ -1078,20 +1164,36 @@
     <div class="modal-glass">
       <div class="modal-header">
         <div class="modal-title">
-          <span>⛔ Flag Negative Anti-Pattern</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger-glow)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+          <span>Flag Negative Anti-Pattern</span>
         </div>
         <button class="btn-close-modal" onclick="closeFeedbackModal()">&times;</button>
       </div>
       <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px;">
-        Saltice will record this negative constraint in persistent memory so it avoids repeating this mistake in future generations:
+        CodeSalt will record this negative constraint in persistent memory so it avoids repeating this mistake in future generations:
       </p>
 
       <div class="tag-grid" id="feedback-tag-grid">
-        <div class="tag-pill selected" onclick="selectFeedbackTag(this, 'Bland / Non-Glassy UI')">🎨 Bland / Non-Glassy UI</div>
-        <div class="tag-pill" onclick="selectFeedbackTag(this, 'Broken JavaScript / Script Error')">💥 Broken JavaScript / Script Error</div>
-        <div class="tag-pill" onclick="selectFeedbackTag(this, 'Placeholder / Truncated Code')">✂️ Placeholder / Truncated Code</div>
-        <div class="tag-pill" onclick="selectFeedbackTag(this, 'Duplicate / Wrong File')">📁 Duplicate / Wrong File</div>
-        <div class="tag-pill" onclick="selectFeedbackTag(this, 'Custom Negative Directive')">✏️ Custom Directive</div>
+        <div class="tag-pill selected" onclick="selectFeedbackTag(this, 'Bland / Non-Glassy UI')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          <span>Bland / Non-Glassy UI</span>
+        </div>
+        <div class="tag-pill" onclick="selectFeedbackTag(this, 'Broken JavaScript / Script Error')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <span>Broken JavaScript / Script Error</span>
+        </div>
+        <div class="tag-pill" onclick="selectFeedbackTag(this, 'Placeholder / Truncated Code')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          <span>Placeholder / Truncated Code</span>
+        </div>
+        <div class="tag-pill" onclick="selectFeedbackTag(this, 'Duplicate / Wrong File')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          <span>Duplicate / Wrong File</span>
+        </div>
+        <div class="tag-pill" onclick="selectFeedbackTag(this, 'Custom Negative Directive')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          <span>Custom Directive</span>
+        </div>
       </div>
 
       <label style="font-size: 0.74rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; margin-bottom: 6px; display: block;">Specific Negative Instruction (Optional)</label>
@@ -1109,7 +1211,8 @@
     <div class="modal-glass" style="max-width: 620px;">
       <div class="modal-header">
         <div class="modal-title">
-          <span>🛡️ Active Anti-Patterns & Negative Constraints</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span>Active Anti-Patterns & Negative Constraints</span>
         </div>
         <button class="btn-close-modal" onclick="closeAntiPatternsModal()">&times;</button>
       </div>
@@ -1125,7 +1228,7 @@
         <label style="font-size: 0.74rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; margin-bottom: 6px; display: block;">Add Custom Negative Constraint</label>
         <div style="display: flex; gap: 8px;">
           <input type="text" id="new-anti-tag" placeholder="Tag name (e.g. No Bootstrap)" style="width: 140px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 7px 10px; color: var(--text-main); font-size: 0.8rem; outline: none;">
-          <input type="text" id="new-anti-desc" placeholder="Constraint directive for Saltice..." style="flex: 1; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 7px 10px; color: var(--text-main); font-size: 0.8rem; outline: none;">
+          <input type="text" id="new-anti-desc" placeholder="Constraint directive for CodeSalt..." style="flex: 1; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 7px 10px; color: var(--text-main); font-size: 0.8rem; outline: none;">
           <button class="btn-primary" onclick="addCustomAntiPattern()" style="padding: 7px 12px; font-size: 0.8rem;">Add</button>
         </div>
       </div>
@@ -1141,7 +1244,8 @@
     <div class="modal-glass">
       <div class="modal-header">
         <div class="modal-title">
-          <span>📊 Telemetry & System Status</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <span>Telemetry & System Status</span>
         </div>
         <button class="btn-close-modal" onclick="closeTelemetryModal()">&times;</button>
       </div>
@@ -1172,23 +1276,42 @@
       setupInputHandlers();
     });
 
+    // Custom SVG Icons
+    const UI_ICONS = {
+      sun: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>',
+      moon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+      bolt: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>',
+      refresh: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>',
+      cpu: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>',
+      spark: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg>',
+      terminal: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>',
+      inbox: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>',
+      globe: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>',
+      check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+      shield: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+      alert: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--danger-glow)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>',
+      ban: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--danger-glow)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>',
+      chevronDown: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>',
+      chevronUp: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>'
+    };
+
     // Theme Management
     function initTheme() {
-      const saved = localStorage.getItem("saltice_theme");
+      const saved = localStorage.getItem("codesalt_theme");
       if (saved === "light") {
         document.body.classList.add("light-theme");
-        document.getElementById("btn-theme-toggle").innerHTML = "<span>☀️ Light</span>";
+        document.getElementById("btn-theme-toggle").innerHTML = `${UI_ICONS.sun}<span>Sandstone</span>`;
       } else {
         document.body.classList.remove("light-theme");
-        document.getElementById("btn-theme-toggle").innerHTML = "<span>🌙 Dark</span>";
+        document.getElementById("btn-theme-toggle").innerHTML = `${UI_ICONS.moon}<span>VS Code</span>`;
       }
     }
 
     function toggleTheme() {
       const isLight = document.body.classList.toggle("light-theme");
-      localStorage.setItem("saltice_theme", isLight ? "light" : "dark");
-      document.getElementById("btn-theme-toggle").innerHTML = isLight ? "<span>☀️ Light</span>" : "<span>🌙 Dark</span>";
-      showToast(isLight ? "Light Mode Active" : "Obsidian Dark Mode Active");
+      localStorage.setItem("codesalt_theme", isLight ? "light" : "dark");
+      document.getElementById("btn-theme-toggle").innerHTML = isLight ? `${UI_ICONS.sun}<span>Sandstone</span>` : `${UI_ICONS.moon}<span>VS Code</span>`;
+      showToast(isLight ? "Sandstone Light Theme Active" : "VS Code Midnight Theme Active");
     }
 
     function setupInputHandlers() {
@@ -1205,10 +1328,27 @@
         }
       });
 
+      const MODE_LABELS = {
+        builder: "Builder (Cloud)",
+        swarm: "Swarm",
+        council: "Council",
+        gemini: "Gemini",
+        groq: "Groq",
+        cloudflare: "Cloudflare",
+        openrouter: "OpenRouter",
+        cohere: "Cohere",
+        nvidia_nim: "NVIDIA NIM",
+        huggingface: "HuggingFace",
+        mistral: "Mistral",
+        cerebras: "Cerebras",
+        sambanova: "SambaNova",
+        local: "Local"
+      };
       document.getElementById("mode-select").addEventListener("change", (e) => {
-        const text = e.target.options[e.target.selectedIndex].text.split(" ")[1] || e.target.value;
-        document.getElementById("active-mode-badge").textContent = text;
+        document.getElementById("active-mode-badge").textContent = MODE_LABELS[e.target.value] || e.target.value;
       });
+      const sel = document.getElementById("mode-select");
+      document.getElementById("active-mode-badge").textContent = MODE_LABELS[sel.value] || sel.value;
     }
 
     async function fetchWorkspace() {
@@ -1341,13 +1481,24 @@
           
           document.getElementById("chat-container").innerHTML = `
             <div class="empty-state" id="empty-state">
-              <div class="empty-icon">⚡</div>
-              <h2 class="empty-title">Saltice Autonomous Engineering</h2>
+              <div class="empty-icon">
+                <img src="mascot.png" alt="CodeSalt Mascot" style="width: 190px; height: auto; border-radius: 16px; background: #FAF7F2; padding: 10px 14px; box-shadow: 0 10px 30px rgba(143, 124, 232, 0.22); border: 1px solid var(--border-subtle);">
+              </div>
+              <h2 class="empty-title">CodeSalt Autonomous Engineering</h2>
               <p class="empty-desc">Reinforcement-learning equipped agent. Provide instructions, give negative feedback to steer anti-patterns, and watch real-time tool execution.</p>
               <div class="quick-chips">
-                <div class="chip" onclick="quickPrompt('Create a modern Glassy Dark Pomodoro Timer with start, pause, and alarm sound.')">⏱️ Glassy Pomodoro</div>
-                <div class="chip" onclick="quickPrompt('Build a clean HTML dino jumping canvas game with smooth physics and high scores.')">🎮 Dino Jump Game</div>
-                <div class="chip" onclick="quickPrompt('Audit the current workspace files, verify DOM health, and create an implementation plan.')">🔍 Audit Workspace</div>
+                <div class="chip" onclick="quickPrompt('Create a modern Glassy Dark Pomodoro Timer with start, pause, and alarm sound.')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <span>Glassy Pomodoro</span>
+                </div>
+                <div class="chip" onclick="quickPrompt('Build a clean HTML dino jumping canvas game with smooth physics and high scores.')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                  <span>Dino Jump Game</span>
+                </div>
+                <div class="chip" onclick="quickPrompt('Audit the current workspace files, verify DOM health, and create an implementation plan.')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                  <span>Audit Workspace</span>
+                </div>
               </div>
             </div>
           `;
@@ -1411,14 +1562,14 @@
         <div class="live-header">
           <div class="live-title">
             <div class="pulse-dot"></div>
-            <span>Saltice Autonomous Execution</span>
+            <span>CodeSalt Autonomous Execution</span>
           </div>
           <div class="live-badge" id="live-status-badge">Turn 1 • Reasoning</div>
         </div>
         <div class="live-steps-stream" id="live-steps-stream">
           <div class="live-step-item thought">
-            <span class="live-step-icon">🧠</span>
-            <span class="live-step-text">Saltice is analyzing workspace context and planning actions...</span>
+            <span class="live-step-icon">${UI_ICONS.cpu}</span>
+            <span class="live-step-text">CodeSalt is analyzing workspace context and planning actions...</span>
           </div>
         </div>
       `;
@@ -1460,36 +1611,53 @@
       const item = document.createElement("div");
       item.className = `live-step-item ${type}`;
 
-      let icon = "⚡";
+      let icon = UI_ICONS.bolt;
       let text = "";
 
       if (type === "turn_start") {
-        icon = "🔄";
+        icon = UI_ICONS.refresh;
         text = `Turn ${ev.turn}: Initiating execution loop`;
         if (badge) badge.textContent = `Turn ${ev.turn} • Active`;
       } else if (type === "reasoning") {
-        icon = "🧠";
+        icon = UI_ICONS.cpu;
         text = ev.status || "Reasoning and strategizing...";
         if (badge) badge.textContent = `Turn ${ev.turn} • Reasoning`;
       } else if (type === "thought") {
-        icon = "💡";
+        icon = UI_ICONS.spark;
         text = `Thought: ${ev.text}`;
       } else if (type === "tool_start") {
-        icon = "⚙️";
+        icon = UI_ICONS.terminal;
         text = `Tool Call: ${ev.action}(${formatToolArgs(ev.args)})`;
         if (badge) badge.textContent = `Tool: ${ev.action}`;
       } else if (type === "tool_result") {
-        icon = "📥";
+        icon = UI_ICONS.inbox;
         text = `Result: ${ev.result ? ev.result.slice(0, 140) : 'Done'}`;
       } else if (type === "browser_check") {
-        icon = "🌐";
+        icon = UI_ICONS.globe;
         text = `Browser DOM: ${ev.elements} elements verified (Glassy=${ev.glassy ? 'Yes' : 'No'})`;
+      } else if (type === "brain_order") {
+        icon = UI_ICONS.cpu;
+        text = ev.action || "Brain issued execution order";
+        if (badge) badge.textContent = "Brain -> Executor";
+      } else if (type === "executor_start" || type === "executor_tool") {
+        icon = UI_ICONS.terminal;
+        text = `Executor: ${ev.action || ev.order || "Running tool"}`;
+        if (badge) badge.textContent = "Executor Active";
+      } else if (type === "executor_report") {
+        icon = UI_ICONS.inbox;
+        text = `Executor Report: ${ev.status || "Done"}`;
+      } else if (type === "subagent_spawn" || type === "subagent_complete") {
+        icon = UI_ICONS.bolt;
+        text = ev.action || ev.status || "Subagent update";
+      } else if (type === "error") {
+        icon = UI_ICONS.alert || UI_ICONS.bolt;
+        text = `Error: ${ev.error || "Execution failed"}`;
       } else if (type === "finish") {
-        icon = "✔";
+        icon = UI_ICONS.check;
         text = `Finished: ${ev.summary ? ev.summary.slice(0, 100) : 'Done'}`;
         if (badge) badge.textContent = "Complete";
       } else {
-        text = JSON.stringify(ev);
+        text = ev.action || ev.status || ev.summary || JSON.stringify(ev);
       }
 
       item.innerHTML = `
@@ -1560,12 +1728,12 @@
           appendMessage("agent", data.summary, data.touched_files, data.target_file, data.events);
           loadSessions();
         } else {
-          appendMessage("agent", `⚠️ **Error**: ${data.message || 'Execution failed'}`);
+          appendMessage("agent", `**Error**: ${data.message || 'Execution failed'}`);
         }
       } catch (err) {
         const liveCard = document.getElementById("live-execution-card");
         if (liveCard) liveCard.remove();
-        appendMessage("agent", `❌ **Network/Server Error**: ${err.message}. Ensure the Saltice UI server is running.`);
+        appendMessage("agent", `**Network/Server Error**: ${err.message}. Ensure the CodeSalt UI server is running.`);
       } finally {
         isExecuting = false;
         clearInterval(livePollInterval);
@@ -1592,14 +1760,14 @@
           accordion.className = "steps-accordion";
           accordion.innerHTML = `
             <button class="steps-toggle-btn" onclick="toggleAccordion(this)">
-              <span>⚡ ${executionEvents.length} Autonomous Agent Step${executionEvents.length === 1 ? '' : 's'}</span>
-              <span>▼</span>
+              <span style="display:inline-flex; align-items:center; gap:6px;">${UI_ICONS.bolt} ${executionEvents.length} Autonomous Agent Step${executionEvents.length === 1 ? '' : 's'}</span>
+              <span>${UI_ICONS.chevronDown}</span>
             </button>
             <div class="steps-content">
               ${executionEvents.map(e => `
                 <div style="display:flex; justify-content:space-between; gap:6px; color:var(--text-muted);">
                   <span><strong>${escapeHtml(e.type || 'step')}</strong>: ${escapeHtml(e.action || e.status || e.text || e.summary || '')}</span>
-                  <span style="font-family:'JetBrains Mono',monospace; font-size:0.65rem;">${e.timestamp || ''}</span>
+                  <span style="font-family:'Fira Code','Cascadia Code',monospace; font-size:0.65rem;">${e.timestamp || ''}</span>
                 </div>
               `).join('')}
             </div>
@@ -1657,7 +1825,7 @@
       const content = btn.nextElementSibling;
       const isHidden = content.style.display === "none" || !content.style.display;
       content.style.display = isHidden ? "flex" : "none";
-      btn.querySelector("span:last-child").textContent = isHidden ? "▲" : "▼";
+      btn.querySelector("span:last-child").innerHTML = isHidden ? UI_ICONS.chevronUp : UI_ICONS.chevronDown;
     }
 
     function scrollChatToBottom() {
@@ -1754,8 +1922,9 @@
             item.style.cssText = "display:flex; align-items:center; justify-content:space-between; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:8px; padding:8px 12px;";
             item.innerHTML = `
               <div style="flex:1; padding-right:12px;">
-                <div style="font-weight:600; font-size:0.82rem; color:var(--text-main); margin-bottom:2px;">
-                  ⛔ ${escapeHtml(p.tag)}
+                <div style="font-weight:600; font-size:0.82rem; color:var(--text-main); margin-bottom:2px; display:flex; align-items:center; gap:6px;">
+                  ${UI_ICONS.ban}
+                  <span>${escapeHtml(p.tag)}</span>
                   ${p.source === 'user_negative_feedback' ? '<span style="font-size:0.65rem; background:rgba(239,68,68,0.2); color:#ef4444; padding:1px 5px; border-radius:4px; margin-left:6px;">Learned</span>' : ''}
                 </div>
                 <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(p.constraint)}</div>
@@ -1839,11 +2008,11 @@
             </div>
             <div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:10px; padding:12px;">
               <div style="font-size:0.7rem; color:var(--text-dim); text-transform:uppercase;">Detected Browser</div>
-              <div style="font-size:1.1rem; font-weight:600; color:var(--text-main); margin-top:4px;">🌐 ${data.browser || 'Chromium'}</div>
+              <div style="font-size:1.1rem; font-weight:600; color:var(--text-main); margin-top:4px; display:flex; align-items:center; gap:6px;">${UI_ICONS.globe} <span>${data.browser || 'Chromium'}</span></div>
             </div>
             <div style="grid-column: span 2; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:10px; padding:12px;">
               <div style="font-size:0.7rem; color:var(--text-dim); text-transform:uppercase; margin-bottom:4px;">Active Negative Constraints</div>
-              <div style="font-size:0.85rem; color:var(--text-main);">🛡️ ${data.active_constraints_count || 0} anti-patterns enforced in prompt</div>
+              <div style="font-size:0.85rem; color:var(--text-main); display:flex; align-items:center; gap:6px;">${UI_ICONS.shield} <span>${data.active_constraints_count || 0} anti-patterns enforced in prompt</span></div>
             </div>
           `;
         }
@@ -1868,7 +2037,7 @@
       const container = document.getElementById("toast-container");
       const toast = document.createElement("div");
       toast.className = "toast-item";
-      toast.innerHTML = `<span>⚡</span><span>${escapeHtml(message)}</span>`;
+      toast.innerHTML = `<span style="display:inline-flex; color:var(--accent-primary);">${UI_ICONS.bolt}</span><span>${escapeHtml(message)}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = "0";

@@ -143,6 +143,7 @@ Summary of debate:
         ARTIFACT_MANAGER.save_artifact(f"council_{safe_slug}.md", f"Council Debate: {topic[:40]}", "council_debate", council_art)
 
         # --- ROUND 5: Autonomous Executor tests and validates ---
+        saved = []
         if auto_execute:
             console.print("[magenta]🛠️ [Autonomous Executor] Applying consensus files and running tests...[/magenta]")
             saved = self._extract_and_save_files(final_code)
@@ -151,6 +152,7 @@ Summary of debate:
             executor.run(test_goal)
 
         console.print("[bold green]✔ Council Discussion and Implementation Complete.[/bold green]\n")
+        return f"Council debate complete ({r4['provider']}). Saved files: {', '.join(saved) if saved else 'none'}.\n\n{final_code[:1200]}"
 
     def run_builder(self, user_prompt: str):
         """
@@ -225,6 +227,7 @@ Code: {code}"""
         ARTIFACT_MANAGER.save_artifact(f"swarm_{safe_slug}.md", f"Swarm Plan: {user_prompt[:40]}", "swarm_plan", swarm_art)
 
         # 4. AUTONOMOUS EXECUTOR & SAVER
+        saved = []
         if auto_execute:
             console.print("[magenta]🚀 [Autonomous Executor] Applying files to disk...[/magenta]")
             saved = self._extract_and_save_files(code)
@@ -244,6 +247,7 @@ Code: {code}"""
                         executor.run(f"Fix the syntax error in {pf}: {test_out}")
 
         console.print("[bold green]✔ Swarm Pipeline Finished.[/bold green]\n")
+        return f"Swarm pipeline complete (Architect: {arch_res['provider']}, Coder: {coder_res['provider']}, Reviewer: {rev_res['provider']}). Saved files: {', '.join(saved) if saved else 'none'}.\n\n**Review:** {review[:400]}"
 
     def _extract_and_save_files(self, text: str) -> list:
         """

@@ -8,6 +8,7 @@ Zero external pip dependencies: built on Python standard library http.server & t
 import os
 import sys
 import json
+import mimetypes
 import time
 import urllib.parse
 import webbrowser
@@ -50,7 +51,7 @@ class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
 class SalticeAPIHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         # Suppress routine GET logging to keep console clean
-        if "GET /api/" in format % args or "GET /static/" in format % args or "GET / " in format % args:
+        if any(p in format % args for p in ("GET /api/", "GET /static/", "GET / ", "GET /favicon.png", "GET /mascot.png")):
             return
         super().log_message(format, *args)
 
@@ -72,6 +73,14 @@ class SalticeAPIHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_bytes(self, content_bytes, content_type="application/octet-stream", status_code=200):
+        self.send_response(status_code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(content_bytes)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(content_bytes)
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -184,8 +193,19 @@ class SalticeAPIHandler(BaseHTTPRequestHandler):
             else:
                 return self._send_html("<h1>Saltice UI: index.html not found.</h1>", status_code=404)
 
-        # Static assets
+        # Static assets inside WEB_UI_DIR (e.g., /favicon.png, /mascot.png)
         else:
+            rel_path = urllib.parse.unquote(path.lstrip("/"))
+            if rel_path:
+                try:
+                    web_root = WEB_UI_DIR.resolve()
+                    asset_path = (web_root / rel_path).resolve()
+                    if asset_path.is_file() and web_root in asset_path.parents:
+                        ctype, _ = mimetypes.guess_type(str(asset_path))
+                        with open(asset_path, "rb") as f:
+                            return self._send_bytes(f.read(), content_type=ctype or "application/octet-stream")
+                except Exception:
+                    pass
             self.send_response(404)
             self.end_headers()
 
@@ -257,19 +277,36 @@ class SalticeAPIHandler(BaseHTTPRequestHandler):
                 if len(events_list) > 60:
                     SESSION_LIVE_EVENTS[session_id] = events_list[-60:]
 
-            # Execute Saltice Engine Turn
+            # Execute Saltice Engine / Workflow Turn
             start_time = time.time()
             try:
-                engine = SalticeAntigravityEngine(mode=mode, caveman_level=caveman, max_iterations=iterations, event_callback=event_callback)
-                session_history = SESSION_MANAGER.get_session_history_list()
-                
-                # Run the autonomous ReAct cycle
-                summary = engine.run(message, session_context=session_history, event_callback=event_callback)
-                t_files = list(getattr(engine, "touched_files", []))
+                if mode in ["nim", "nvidia_nim"]:
+                    mode = "nvidia_nim"
+                elif mode in ["hf", "huggingface"]:
+                    mode = "huggingface"
+
+                if mode in ["swarm", "council"]:
+                    from workflow import MultiAgentWorkflow
+                    event_callback("turn_start", {"type": "turn_start", "turn": 1, "timestamp": time.strftime("%H:%M:%S")})
+                    event_callback("reasoning", {"type": "reasoning", "turn": 1, "status": f"Running MultiAgentWorkflow ({mode.upper()})...", "timestamp": time.strftime("%H:%M:%S")})
+                    wf = MultiAgentWorkflow(caveman_level=caveman)
+                    if mode == "council":
+                        summary = wf.run_discussion(message, auto_execute=True) or "Council discussion complete."
+                    else:
+                        summary = wf.run_task(message, auto_execute=True) or "Swarm pipeline complete."
+                    t_files = []
+                    target_file = None
+                    event_callback("finish", {"type": "finish", "summary": summary[:160], "timestamp": time.strftime("%H:%M:%S")})
+                else:
+                    engine = SalticeAntigravityEngine(mode=mode, caveman_level=caveman, max_iterations=iterations, event_callback=event_callback)
+                    session_history = SESSION_MANAGER.get_session_history_list()
+                    summary = engine.run(message, session_context=session_history, event_callback=event_callback)
+                    t_files = list(getattr(engine, "touched_files", []))
+                    target_file = getattr(engine, "active_target_file", None)
+
                 duration = time.time() - start_time
-                
+
                 # Persist turn to disk immediately
-                target_file = getattr(engine, "active_target_file", None)
                 turn_record = SESSION_MANAGER.record_turn(
                     user_goal=message,
                     target_file=target_file,

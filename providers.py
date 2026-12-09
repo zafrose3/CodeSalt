@@ -172,7 +172,7 @@ def call_cloudflare_ai(messages: list, model: str = "@cf/qwen/qwen2.5-coder-32b-
     else:
         raise RuntimeError(f"Cloudflare error {r.status_code}: {r.text}")
 
-def call_nvidia_nim(messages: list, model: str = "meta/llama-3.2-11b-vision-instruct", max_tokens: int = 1500, temperature: float = 0.2):
+def call_nvidia_nim(messages: list, model: str = "nvidia/nemotron-3.5-lightning-30b-a3b", max_tokens: int = 1500, temperature: float = 0.2):
     if not SHIELD.is_available("nvidia_nim"):
         raise RuntimeError(f"NVIDIA NIM is on cooldown ({SHIELD.get_remaining_cooldown('nvidia_nim')}s remaining)")
 
@@ -189,6 +189,7 @@ def call_nvidia_nim(messages: list, model: str = "meta/llama-3.2-11b-vision-inst
         raise RuntimeError(f"NVIDIA NIM error {r.status_code}: {r.text}")
 
     full_content = ""
+    reasoning_buf = ""
     for line in r.iter_lines():
         if line:
             decoded = line.decode('utf-8')
@@ -198,53 +199,78 @@ def call_nvidia_nim(messages: list, model: str = "meta/llama-3.2-11b-vision-inst
                     break
                 try:
                     chunk = json.loads(data_str)
-                    delta = chunk["choices"][0].get("delta", {}).get("content", "")
+                    delta_obj = chunk["choices"][0].get("delta", {})
+                    delta = delta_obj.get("content") or ""
+                    r_delta = delta_obj.get("reasoning_content") or ""
                     if delta:
                         full_content += delta
+                    if r_delta:
+                        reasoning_buf += r_delta
                 except Exception:
                     pass
+    if not full_content and reasoning_buf:
+        full_content = reasoning_buf
     dt = time.time() - t0
     ct = len(full_content.split()) * 4 // 3
     pt = sum(len(m.get("content", "").split()) for m in messages) * 4 // 3
     GLOBAL_STATS.record(pt, ct, dt)
     return {"content": full_content, "prompt_tokens": pt, "completion_tokens": ct, "duration": dt, "model": model, "provider": "nvidia_nim", "speed": (ct/dt) if dt>0 else 0}
 
-def call_gemini(messages: list, model: str = "gemini-flash-latest", max_tokens: int = 8192, temperature: float = 0.2):
+def call_gemini(messages: list, model: str = "gemini-3-flash-preview", max_tokens: int = 8192, temperature: float = 0.2):
+    if not GEMINI_KEY:
+        raise RuntimeError("Gemini API Key not configured in .env")
     if not SHIELD.is_available("gemini"):
         raise RuntimeError(f"Gemini is on cooldown ({SHIELD.get_remaining_cooldown('gemini')}s remaining)")
 
-    t0 = time.time()
     contents = []
     for m in messages:
         role = "user" if m.get("role") in ["user", "system"] else "model"
         contents.append({"role": role, "parts": [{"text": m.get("content", "")}]})
-    
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_KEY}"
-    payload = {"contents": contents, "generationConfig": {"maxOutputTokens": max_tokens, "temperature": temperature}}
-    r = requests.post(url, headers={"Content-Type": "application/json"}, json=payload, timeout=30)
-    dt = time.time() - t0
 
-    if r.status_code == 200:
-        data = r.json()
-        candidates = data.get("candidates", [])
-        cand = candidates[0]
-        parts = cand.get("content", {}).get("parts", [])
-        content = ""
-        for p in parts:
-            if "text" in p:
-                content += p["text"]
-        if not content and cand.get("finishReason"):
-            content = f"[Response finished with reason: {cand.get('finishReason')}]"
-        meta = data.get("usageMetadata", {})
-        pt = meta.get("promptTokenCount", 0)
-        ct = meta.get("candidatesTokenCount", 0) or (len(content.split()) * 4 // 3)
-        GLOBAL_STATS.record(pt, ct, dt)
-        return {"content": content, "prompt_tokens": pt, "completion_tokens": ct, "duration": dt, "model": model, "provider": "gemini", "speed": (ct/dt) if dt>0 else 0}
-    elif r.status_code in [429, 503]:
-        SHIELD.mark_rate_limited("gemini", cooldown_seconds=45)
-        raise RuntimeError(f"Gemini Unavailable ({r.status_code}): Placed on cooldown for 45s.")
-    else:
-        raise RuntimeError(f"Gemini error {r.status_code}: {r.text}")
+    model_chain = [model]
+    for alt in ["gemini-3-flash-preview", "gemini-flash-lite-latest", "gemini-flash-latest"]:
+        if alt not in model_chain:
+            model_chain.append(alt)
+
+    last_error = None
+    for target_model in model_chain:
+        t0 = time.time()
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent?key={GEMINI_KEY}"
+        payload = {"contents": contents, "generationConfig": {"maxOutputTokens": max_tokens, "temperature": temperature}}
+        try:
+            r = requests.post(url, headers={"Content-Type": "application/json"}, json=payload, timeout=25)
+            dt = time.time() - t0
+
+            if r.status_code == 200:
+                data = r.json()
+                candidates = data.get("candidates", [])
+                cand = candidates[0]
+                parts = cand.get("content", {}).get("parts", [])
+                content = ""
+                for p in parts:
+                    if "text" in p:
+                        content += p["text"]
+                if not content and cand.get("finishReason"):
+                    content = f"[Response finished with reason: {cand.get('finishReason')}]"
+                meta = data.get("usageMetadata", {})
+                pt = meta.get("promptTokenCount", 0)
+                ct = meta.get("candidatesTokenCount", 0) or (len(content.split()) * 4 // 3)
+                GLOBAL_STATS.record(pt, ct, dt)
+                return {"content": content, "prompt_tokens": pt, "completion_tokens": ct, "duration": dt, "model": target_model, "provider": "gemini", "speed": (ct/dt) if dt>0 else 0}
+            elif r.status_code == 429:
+                SHIELD.mark_rate_limited("gemini", cooldown_seconds=45)
+                raise RuntimeError(f"Gemini Unavailable ({r.status_code}): Placed on cooldown for 45s.")
+            elif r.status_code in [404, 503]:
+                last_error = f"Gemini {target_model} HTTP {r.status_code}"
+                continue
+            else:
+                raise RuntimeError(f"Gemini error {r.status_code}: {r.text}")
+        except requests.exceptions.Timeout:
+            last_error = f"Gemini {target_model} timed out"
+            continue
+
+    SHIELD.mark_rate_limited("gemini", cooldown_seconds=30)
+    raise RuntimeError(f"Gemini unavailable across models: {last_error}")
 
 def call_cohere(messages: list, model: str = "command-r-08-2024", max_tokens: int = 1500, temperature: float = 0.2):
     if not SHIELD.is_available("cohere"):
@@ -599,12 +625,16 @@ def call_local_model(messages: list, model: str = None, max_tokens: int = 2500, 
         "   Check that LOCAL_MODEL_URL in SalticeAgent/.env points to your local server."
     )
 
+CLOUD_PROVIDERS = [
+    "gemini", "groq", "cloudflare", "openrouter", "cohere",
+    "nvidia_nim", "mistral", "huggingface", "cerebras", "sambanova"
+]
+
 def call_llm(messages: list, preferred_provider: str = "gemini", max_tokens: int = 8192, temperature: float = 0.2, allowed_providers: list = None):
     """
     Intelligent rate-shielded router with automatic fallback chain across all configured providers.
-    Order of preference: preferred_provider -> gemini -> mistral -> huggingface -> groq -> cloudflare -> openrouter -> nvidia_nim -> cohere -> local -> cerebras
     """
-    all_providers = ["gemini", "mistral", "huggingface", "groq", "cloudflare", "openrouter", "nvidia_nim", "cohere", "local", "cerebras", "sambanova"]
+    all_providers = CLOUD_PROVIDERS + ["local"]
     
     if allowed_providers:
         active_list = [p for p in allowed_providers if p in all_providers]
@@ -632,13 +662,15 @@ def call_llm(messages: list, preferred_provider: str = "gemini", max_tokens: int
             elif prov == "cloudflare":
                 return call_cloudflare_ai(messages, model="@cf/qwen/qwen2.5-coder-32b-instruct", max_tokens=max_tokens, temperature=temperature)
             elif prov == "gemini":
-                return call_gemini(messages, model="gemini-flash-latest", max_tokens=max_tokens, temperature=temperature)
+                return call_gemini(messages, model="gemini-3-flash-preview", max_tokens=max_tokens, temperature=temperature)
             elif prov == "groq":
                 return call_groq(messages, model="qwen/qwen3.8-27b", max_tokens=max_tokens, temperature=temperature)
             elif prov == "nvidia_nim":
-                return call_nvidia_nim(messages, model="meta/llama-3.2-11b-vision-instruct", max_tokens=max_tokens, temperature=temperature)
+                return call_nvidia_nim(messages, model="nvidia/nemotron-3.5-lightning-30b-a3b", max_tokens=max_tokens, temperature=temperature)
             elif prov == "cohere":
                 return call_cohere(messages, model="command-r-08-2024", max_tokens=max_tokens, temperature=temperature)
+            elif prov == "sambanova":
+                return call_sambanova(messages, model="Meta-Llama-3.3-70B-Instruct", max_tokens=max_tokens, temperature=temperature)
             elif prov == "local":
                 return call_local_model(messages, max_tokens=max_tokens, temperature=temperature)
         except Exception as e:

@@ -31,7 +31,7 @@ console = Console(force_terminal=True, legacy_windows=False)
 
 import shutil
 
-from providers import call_llm, call_openrouter, call_local_model
+from providers import call_llm, call_openrouter, call_local_model, CLOUD_PROVIDERS
 from caveman import CAVEMAN_PROMPTS, scrub_history_for_context
 from tools import (
     run_command,
@@ -362,11 +362,13 @@ class SalticeAntigravityEngine:
                 pass
 
     def _call_model(self, messages: list) -> str:
-        preferred = self.mode if self.mode in [
-            "gemini", "mistral", "huggingface", "groq", "cloudflare", "openrouter", "nvidia_nim", "cohere", "local", "cerebras", "sambanova"
-        ] else "gemini"
+        mode_norm = (self.mode or "builder").lower()
+        if mode_norm == "nim":
+            mode_norm = "nvidia_nim"
+        elif mode_norm in ["hf", "huggingface"]:
+            mode_norm = "huggingface"
 
-        if preferred == "local":
+        if mode_norm == "local":
             try:
                 res = call_local_model(messages, max_tokens=2500)
                 return res["content"]
@@ -374,9 +376,15 @@ class SalticeAntigravityEngine:
                 console.print(f"[yellow]⚠️ Local engine notice: {e}[/yellow]")
                 console.print("[dim]Attempting cloud fallback if internet connection is available...[/dim]")
                 preferred = "gemini"
+        elif mode_norm in CLOUD_PROVIDERS:
+            preferred = mode_norm
+        else:
+            # Builder / Auto flagship mode: purely cloud-API powered (no local model fallback)
+            preferred = "gemini"
 
         try:
-            res = call_llm(messages, preferred_provider=preferred, max_tokens=8192)
+            allowed = CLOUD_PROVIDERS if mode_norm != "local" else None
+            res = call_llm(messages, preferred_provider=preferred, max_tokens=8192, allowed_providers=allowed)
             if isinstance(res, dict):
                 return res.get("content", str(res))
             return str(res)

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dino Jump | Aero-Frost</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap');
+
+        :root {
+            --frost-bg: rgba(18, 18, 22, 0.85);
+            --frost-border: rgba(255, 255, 255, 0.15);
+            --neon-accent: #38bdf8;
+            --neon-glow: 0 0 15px rgba(56, 189, 248, 0.5);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0a0a0c;
+            color: #e2e8f0;
+            font-family: 'Space Grotesk', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 400px;
+            background: var(--frost-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--frost-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+
+        #ui-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #start-screen, #game-over-screen {
+            pointer-events: auto;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .btn-primary {
+            background: var(--neon-accent);
+            color: #000;
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+            box-shadow: var(--neon-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.8);
+        }
+
+        #hud {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 20px;
+            font-weight: 500;
+            font-size: 1.1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="hud">
+            <div class="glass-panel px-4 py-2">HI <span id="highScore">00000</span></div>
+            <div class="glass-panel px-4 py-2 text-sky-400"><span id="currentScore">00000</span></div>
+        </div>
+
+        <div id="ui-overlay">
+            <div id="start-screen" class="glass-panel">
+                <h1 class="text-5xl font-bold mb-6 tracking-tighter">DINO <span class="text-sky-400">JUMP</span></h1>
+                <p class="mb-8 text-slate-400">Press SPACE or Click to Jump</p>
+                <button id="startBtn" class="btn-primary">Initialize System</button>
+            </div>
+
+            <div id="game-over-screen" class="glass-panel hidden">
+                <h2 class="text-4xl font-bold mb-2 text-red-400">SYSTEM FAILURE</h2>
+                <p class="mb-6 text-slate-400">Collision Detected</p>
+                <button id="restartBtn" class="btn-primary">Reboot</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const currentScoreEl = document.getElementById('currentScore');
+        const highScoreEl = document.getElementById('highScore');
+
+        // Set Canvas Resolution
+        function resize() {
+            canvas.width = 800;
+            canvas.height = 400;
+        }
+        resize();
+
+        // Game Constants
+        const GRAVITY = 0.6;
+        const JUMP_FORCE = -12;
+        const GROUND_Y = 350;
+        const INITIAL_SPEED = 5;
+        const SPEED_INCREMENT = 0.001;
+
+        // Assets (SVG Paths)
+        const DINO_PATH = new Path2D("M20,0 L35,0 L35,5 L40,5 L40,10 L45,10 L45,25 L40,25 L40,30 L25,30 L25,25 L15,25 L15,20 L10,20 L10,15 L5,15 L5,10 L10,10 L10,5 L20,5 Z");
+        const CACTUS_PATH = new Path2D("M10,0 L15,0 L15,30 L20,30 L20,10 L25,10 L25,25 L20,25 L20,30 L15,30 L15,40 L10,40 L10,30 L5,30 L5,15 L10,15 Z");
+
+        class Dino {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = 50;
+                this.y = GROUND_Y - 40;
+                this.width = 40;
+                this.height = 40;
+                this.vy = 0;
+                this.isJumping = false;
+            }
+
+            jump() {
+                if (!this.isJumping) {
+                    this.vy = JUMP_FORCE;
+                    this.isJumping = true;
+                }
+            }
+
+            update() {
+                this.vy += GRAVITY;
+                this.y += this.vy;
+
+                if (this.y > GROUND_Y - this.height) {
+                    this.y = GROUND_Y - this.height;
+                    this.vy = 0;
+                    this.isJumping = false;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.scale(1, 1);
+                ctx.fillStyle = '#38bdf8';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = 'rgba(56, 189, 248, 0.5)';
+                ctx.fill(DINO_PATH);
+                ctx.restore();
+            }
+        }
+
+        class Obstacle {
+            constructor(speed) {
+                this.width = 30;
+                this.height = 40;
+                this.x = canvas.width + Math.random() * 200;
+                this.y = GROUND_Y - this.height;
+                this.speed = speed;
+            }
+
+            update() {
+                this.x -= this.speed;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.fillStyle = '#f87171';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = 'rgba(248, 113, 113, 0.5)';
+                ctx.fill(CACTUS_PATH);
+                ctx.restore();
+            }
+        }
+
+        let dino = new Dino();
+        let obstacles = [];
+        let score = 0;
+        let highScore = localStorage.getItem('dinoHighScore') || 0;
+        let gameSpeed = INITIAL_SPEED;
+        let isGameRunning = false;
+        let frameCount = 0;
+
+        highScoreEl.textContent = String(Math.floor(highScore)).padStart(5, '0');
+
+        function spawnObstacle() {
+            if (frameCount % Math.max(60, Math.floor(120 - gameSpeed * 2)) === 0) {
+                obstacles.push(new Obstacle(gameSpeed));
+            }
+        }
+
+        function checkCollision(dino, obs) {
+            return (
+                dino.x < obs.x + obs.width &&
+                dino.x + dino.width > obs.x &&
+                dino.y < obs.y + obs.height &&
+                dino.y + dino.height > obs.y
+            );
+        }
+
+        function update() {
+            if (!isGameRunning) return;
+
+            frameCount++;
+            gameSpeed += SPEED_INCREMENT;
+            score += 0.1;
+            currentScoreEl.textContent = String(Math.floor(score)).padStart(5, '0');
+
+            dino.update();
+            spawnObstacle();
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                obstacles[i].update();
+                if (checkCollision(dino, obstacles[i])) {
+                    endGame();
+                }
+                if (obstacles[i].x + obstacles[i].width < 0) {
+                    obstacles.splice(i, 1);
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Ground
+            ctx.beginPath();
+            ctx.moveTo(0, GROUND_Y);
+            ctx.lineTo(canvas.width, GROUND_Y);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Draw Particles (Dust)
+            if (isGameRunning && !dino.isJumping) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(dino.x - Math.random() * 20, GROUND_Y - Math.random() * 5, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            dino.draw();
+            obstacles.forEach(obs => obs.draw());
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            isGameRunning = true;
+            score = 0;
+            gameSpeed = INITIAL_SPEED;
+            obstacles = [];
+            dino.reset();
+            gsap.to(startScreen, { opacity: 0, scale: 0.9, duration: 0.4, onComplete: () => startScreen.classList.add('hidden') });
+            gameOverScreen.classList.add('hidden');
+        }
+
+        function endGame() {
+            isGameRunning = false;
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('dinoHighScore', highScore);
+                highScoreEl.textContent = String(Math.floor(highScore)).padStart(5, '0');
+            }
+            gameOverScreen.classList.remove('hidden');
+            gsap.fromTo(gameOverScreen, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.4 });
+        }
+
+        // Input Handling
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                if (isGameRunning) dino.jump();
+                else if (startScreen.classList.contains('hidden')) startGame();
+            }
+        });
+
+        canvas.addEventListener('mousedown', () => {
+            if (isGameRunning) dino.jump();
+        });
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        // Start Loop
+        gameLoop();
+    </script>
+</body>
+</html>

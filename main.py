@@ -419,10 +419,13 @@ def main():
                 elif new_mode in ["modular", "subsystems", "split"]:
                     current_mode = "builder"
                     console.print("[bold bright_cyan]Modular decomposition is now natively unified into Flagship Builder Mode (ECC Architecture + Subagents)[/bold bright_cyan]")
-                elif new_mode in ["gemini", "mistral", "groq", "cloudflare", "openrouter"]:
+                elif new_mode == "mistral":
                     current_mode = "mistral"
                     console.print("[bold cyan]Switched to Solo Mode using Mistral Codestral[/bold cyan]")
-                elif new_mode in ["groq", "gemini", "nim", "cloudflare", "cohere", "openrouter", "sambanova"]:
+                elif new_mode in ["nim", "nvidia_nim"]:
+                    current_mode = "nvidia_nim"
+                    console.print("[bold cyan]Switched to Solo Mode using NVIDIA NIM engine[/bold cyan]")
+                elif new_mode in ["groq", "gemini", "cloudflare", "cohere", "openrouter", "sambanova"]:
                     current_mode = new_mode
                     console.print(f"[bold cyan]Switched to Solo Mode using {new_mode.upper()} engine[/bold cyan]")
                 else:

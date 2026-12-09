@@ -1,27 +1,32 @@
-# 🧊 SalticeAgent — Autonomous AI Engineering & Visual Studio
+# 🧊 CodeSalt — Autonomous AI Engineering & Visual Studio
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-brightgreen.svg)](https://www.python.org/)
-[![Organization](https://img.shields.io/badge/Organization-The--Do--ers-orange.svg)](https://github.com/The-Do-ers)
+[![Repository](https://img.shields.io/badge/GitHub-zafrose3%2FCodeSalt-181717.svg?logo=github)](https://github.com/zafrose3/CodeSalt)
 
-**SalticeAgent** is a production-grade, autonomous engineering agent and creative studio. Built for multi-turn autonomous coding, surgical self-healing, multi-model LLM orchestration, and integrated visual asset synthesis (diffusion + mathematical vector SVG generation).
+**CodeSalt** (powered by **SalticeAgent**) is an autonomous terminal & web-based AI engineering assistant and visual asset studio. Built for multi-turn autonomous coding, surgical self-healing, multi-provider LLM orchestration with automatic failover, vector workspace indexing, and integrated visual asset synthesis (diffusion + mathematical SVG generation).
 
 ---
 
 ## ⚡ Key Highlights
 
-- **Global Terminal CLI (`saltice`)**: Launch from anywhere in Windows, macOS, or Linux.
-- **Dual-Mode Resilient Parsing**: Robust JSON parser with Markdown block recovery (`SalticeAntigravityEngine`) — never halts on imperfect LLM outputs.
-- **Infinite Execution Runway & Self-Healing**: Captures compiler/test exit codes, tracebacks, and lint failures; analyzes line slices and applies surgical patches until verified.
-- **Asynchronous Subagent Swarm**: Spawn specialized background worker threads (`planner`, `architect`, `tdd-guide`, `security-reviewer`, `image-agent`, `vector-designer`) that work in parallel.
-- **Integrated ImageAgent & Vector Studio**:
-  - **Edge Diffusion (<2.5s)**: Instant serverless generation powered by Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`, SDXL).
-  - **ZeroGPU Diffusion Matrix**: Multi-model parallel dispatch across Hugging Face Spaces (FLUX.1-dev, SD 3.5 Large) with Pollinations.ai fallback.
-  - **4-Layer Resilient Vector SVG Engine**: Mathematical SVG synthesis with `<defs>` glowing gradients, Iconify registry integration (200k+ icons), curated presets, and lossless PNG rasterization via `svglib` + `reportlab`.
-  - **Diffusion Typography & Wordmarks**: Automated PIL font auto-fitting to overlay crisp text on diffusion assets without AI hallucination.
-  - **C.R.A.P. Design Validation**: Autonomous scoring of contrast, repetition, alignment, and proximity.
-- **Multi-Tier Research Matrix**: Automated failover across Tavily AI, Google News RSS, Jina AI Reader, and DuckDuckGo.
-- **Karpathy & ECC Directives**: Built-in adherence to simplicity, surgical edits, and goal-driven verification.
+- **Global Terminal CLI (`saltice`) & Local Web UI**: Launch from any directory via `saltice` (`saltice.bat` / `saltice.cmd` / `saltice.ps1` / `pip install -e .`), or start the local HTTP REST & Glassy Chat Web UI via `ui_server.py`.
+- **Dual-Mode Resilient Parsing (`SalticeAntigravityEngine`)**: JSON parser with Markdown block recovery so execution never halts on imperfect LLM outputs.
+- **Multi-Mode Orchestration**:
+  - **Antigravity / Flagship Builder Mode**: Lead Architect + on-demand parallel Subagent Swarm.
+  - **Committee Swarm Mode**: Architect → Coder → Reviewer → Executor with workspace awareness.
+  - **Council Debate Mode**: Round-table multi-agent critique and consensus synthesis.
+  - **Solo / Normal Mode**: Single cloud engine or local model (`qwen2.5-coder:7b` via Ollama/LM Studio) with autonomous ReAct self-healing.
+- **RateLimitShield (9-Provider Failover)**: Automatic failover across OpenRouter, Gemini, Groq, DeepSeek, Mistral, Cohere, Cerebras, NVIDIA NIM, SambaNova, and local OpenAI-compatible endpoints.
+- **Vector Intelligence & Session State**: Workspace semantic indexing with LangChain + FAISS (`vector_intelligence.py`), 4-tier context/memory management, and persistent sessions (`session_manager.py`).
+- **Infinite Execution Runway & Self-Healing**: Captures compiler/test exit codes, tracebacks, and lint failures; inspects line slices and applies surgical edits until verified (`verification_pipeline.py`, `ui_validator.py`).
+- **Asynchronous Subagent Swarm (`subagents.py`)**: Spawn specialized background workers (`planner`, `architect`, `tdd-guide`, `code-reviewer`, `image-agent`, `vector-designer`) in parallel.
+- **Integrated ImageAgent & Vector Studio (`image_agent/`)**:
+  - **Edge Diffusion (<2.5s)**: Serverless generation via Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`, SDXL).
+  - **ZeroGPU Diffusion Matrix**: Multi-model dispatch across Hugging Face Spaces (`gradio_client`) with fallback support.
+  - **4-Layer Vector SVG Engine**: Mathematical SVG synthesis with `<defs>` gradients, Iconify registry integration, curated presets, and PNG rasterization via `svglib` + `reportlab`.
+  - **Typography & C.R.A.P. Validation**: Automated PIL font auto-fitting for wordmarks and autonomous contrast/repetition/alignment/proximity checks.
+- **Multi-Tier Research & Developer Matrix**: Failover search across Tavily AI, Jina AI Reader, DuckDuckGo (`ddgs`), GitHub Code Search, Snyk vulnerability auditing, and Cloudflare Pages deployment (`cloudflare_platform.py`).
 
 ---
 
@@ -29,36 +34,35 @@
 
 ```mermaid
 graph TD
-    User([User Prompt / CLI]) --> Engine[Saltice Autonomous Engine]
-    
+    User([User Prompt / CLI / Web UI]) --> Engine[SalticeAntigravityEngine]
+
     subgraph Control Plane
         Engine --> Parser[Dual-Mode Parser: JSON + Markdown Recovery]
-        Engine --> Memory[4-Tier Memory & State Manager]
+        Engine --> Memory[Context & Session Manager]
         Engine --> Subagents[Asynchronous Subagent Swarm]
+        Engine --> Vector[LangChain + FAISS Vector Intelligence]
     end
 
-    subgraph LLM Providers
-        Engine --> Gemini[Google Gemini 2.5 / 3.1]
-        Engine --> Groq[Groq Llama / Qwen]
-        Engine --> DeepSeek[DeepSeek V3 / R1]
+    subgraph RateLimitShield LLM Pool
+        Engine --> Cloud[Gemini / OpenRouter / Groq / DeepSeek / Mistral]
+        Engine --> Fast[Cerebras / Cohere / NVIDIA NIM / SambaNova]
         Engine --> Local[Local Ollama / LM Studio]
     end
 
-    subgraph Tooling & Execution Matrix
-        Engine --> Tools[38+ Unified Tools]
+    subgraph Tooling & Verification
+        Engine --> Tools[Unified Tool Suite]
         Tools --> FileOps[Surgical File Operations]
-        Tools --> Shell[Non-Blocking Process Runner]
-        Tools --> Search[4-Tier Search: Tavily / Jina / DDG]
-        Tools --> Browser[Chrome DevTools MCP / Automation]
+        Tools --> Shell[Non-Blocking Command & Test Runner]
+        Tools --> Search[Tavily / Jina / DDG Web Search]
+        Tools --> Verify[Verification Pipeline & UI Validator]
     end
 
     subgraph ImageAgent Studio
         Engine --> VisualStudio[Integrated ImageAgent]
-        VisualStudio --> CF[Cloudflare Workers AI: Flux Schnell <2.5s]
-        VisualStudio --> HF[HuggingFace ZeroGPU: Flux Dev / SD 3.5]
+        VisualStudio --> CF[Cloudflare Workers AI: Flux Schnell]
+        VisualStudio --> HF[Hugging Face ZeroGPU Spaces]
         VisualStudio --> SVG[4-Layer Vector SVG Engine]
-        SVG --> svglib[svglib + reportlab Rasterizer]
-        VisualStudio --> Wordmark[PIL Auto-Fitted Typography]
+        SVG --> Raster[svglib + reportlab Rasterizer]
     end
 ```
 
@@ -68,8 +72,8 @@ graph TD
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/The-Do-ers/SalticeAgent.git
-cd SalticeAgent
+git clone https://github.com/zafrose3/CodeSalt.git
+cd CodeSalt
 ```
 
 ### 2. Set Up Virtual Environment & Dependencies
@@ -91,83 +95,96 @@ Copy `.env.example` to `.env` and fill in your API keys:
 ```bash
 cp .env.example .env
 ```
-*(At minimum, configure `GEMINI_API_KEY` or `GROQ_API_KEY` for LLM operations. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` for sub-2.5s image generation).*
+*(Configure at least one LLM key such as `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, or `GROQ_API_KEY`—or point `LOCAL_MODEL_URL` to a local Ollama/LM Studio server. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` for Cloudflare Workers AI image generation).*
 
 ### 4. Install Global CLI Command (Optional)
 ```bash
 pip install -e .
 ```
-Now you can run `saltice` from any directory!
+This registers the `saltice` console script globally in your environment.
 
 ---
 
 ## 🖥 Usage
 
-### Interactive Shell
+### Interactive Terminal CLI
 ```bash
 saltice
+# or
+python main.py
 ```
-Starts the interactive agent session with live streaming, syntax highlighting, and autonomous execution.
+Starts the interactive session with live streaming, Rich terminal UI, and `/help` slash commands.
 
-### Single Prompt Mode
+### Web UI Server
 ```bash
-saltice "Build a FastAPI REST service with JWT auth and write pytest test cases"
+python ui_server.py
 ```
+Starts the local HTTP server (default port `54321`) serving the `web_ui/` chat interface, live execution event buffers, session management, and workspace/vector status endpoints.
 
 ### Visual & Logo Generation CLI
-You can also invoke the `image_agent` module directly:
 ```bash
-# Generate a fast diffusion image with Cloudflare Flux Schnell
+# Generate a diffusion image
 python -m image_agent.cli --prompt "Cybernetic cityscape at sunset" --output artifacts/city.png
 
-# Generate a high-resolution mathematical vector SVG logo
+# Generate a mathematical vector SVG logo
 python -m image_agent.cli --logo "Quantum security shield with cyan gradients" --style modern-tech --output artifacts/shield.svg
 ```
 
----
-
-## 🛠 Unified Tool Suite (Highlights)
-
-| Category | Tools | Description |
-| :--- | :--- | :--- |
-| **Filesystem** | `read_file`, `write_file`, `replace_file_content`, `view_file_slice` | Surgical, non-destructive file reading, creation, and line-level diff patching. |
-| **Execution** | `run_command`, `run_tests` | Non-blocking execution of tests, compilers, and linters with exit code analysis. |
-| **Web & Research** | `search_web`, `fetch_webpage`, `tavily_search` | Multi-provider fallback web scraping and deep synthesis. |
-| **Subagents** | `spawn_subagent`, `check_subagent_status`, `list_subagents` | Asynchronous multi-threading for delegated tasks. |
-| **Visual Studio** | `generate_image`, `generate_svg_logo`, `inspect_image_quality` | Parallel diffusion, SVG vector design, typography typesetting, and image quality checks. |
-| **Inspection** | `get_workspace_summary`, `view_file_outline` | AST-aware code navigation and directory mapping. |
+### Benchmarks
+```bash
+python benchmark.py
+```
 
 ---
 
-## 👥 Subagents & Modular Skills
+## 📁 Repository Structure
 
-SalticeAgent includes pre-configured specialized personas in `subagents.py`:
-- `planner`: Decomposes complex projects into testable milestones.
-- `architect`: Enforces low-coupling module design and clear boundaries.
-- `tdd-guide`: Writes unit and integration tests before implementation.
-- `code-reviewer`: Reviews security, performance, and anti-regression.
-- `image-agent`: Autonomous visual studio for diffusion mockups and UI assets.
-- `vector-designer`: Mathematical SVG geometry and brand mark synthesizer.
-
-Skill modules are loaded dynamically from `skills/`:
-- `creative-web-design`: Awwwards-grade layouts, typography, and visual patterns.
-- `gsap-lenis-motion`: Smooth scroll and timeline animations.
-- `kokonut-ui` & `react-bits`: Modern interactive component libraries.
-- `test-driven-development`: Pytest workflows and verification gates.
-- `image-agent`: Visual asset and vector generation blueprints.
+```text
+CodeSalt/
+├── main.py                    # CLI entrypoint, banner, interactive loop & mode routing
+├── engine.py                  # SalticeAntigravityEngine, ReActAgent, SalticeArchitectAgent
+├── workflow.py                # MultiAgentWorkflow (Builder, Committee Swarm, Council Debate)
+├── modular_pipeline.py        # Modular execution pipeline
+├── verification_pipeline.py   # Automated build/test verification gates
+├── providers.py               # Multi-provider LLM pool & RateLimitShield failover
+├── rate_limited_queue.py      # Rate-limited request queueing & throttling
+├── vector_intelligence.py     # LangChain + FAISS semantic workspace indexing
+├── subagents.py               # Asynchronous background subagent swarm
+├── skills.py                  # Dynamic skill loader (skills/ & .agents/)
+├── tools.py                   # Unified file, shell, search, and AST inspection tools
+├── context_manager.py         # Context window & memory management
+├── session_manager.py         # Persistent session storage & history
+├── session_state.py           # Runtime state tracking
+├── artifacts.py               # Artifact management
+├── hooks.py                   # Lifecycle hooks
+├── mcp_catalog.py             # MCP server catalog integration
+├── cloudflare_platform.py     # Cloudflare Pages deployment, URL scan, semantic search
+├── token_monitor.py           # Token & rate-limit dashboard
+├── ui_server.py               # Local HTTP server for the web UI
+├── ui_validator.py            # Automated UI validation
+├── benchmark.py               # Benchmark suite
+├── image_agent/               # Diffusion, SVG vector studio, typography & C.R.A.P. checks
+├── web_ui/                    # Glassy chat web frontend
+├── skills/                    # Modular skill definitions
+├── tests/                     # Test workspace & verification suites
+├── AGENTS.md                  # Autonomous engineering conventions & Karpathy/ECC directives
+├── requirements.txt           # Python dependencies
+├── setup.py                   # Package & `saltice` console script definition
+└── .env.example               # Environment variable template
+```
 
 ---
 
-## 🔐 Security & Best Practices
+## 🔐 Security & Engineering Conventions
 
-- **Never commit `.env`**: SalticeAgent includes a strict `.gitignore` that ignores `.env`, runtime databases (`telemetry.db`), session logs, and cache files.
-- **Non-blocking Dev Servers**: As per the engineering directives, SalticeAgent verifies code using non-blocking commands (`npm run build`, `pytest`, `python -m unittest`) and avoids hanging background servers.
-- **Surgical Edits**: Edits are performed using `replace_file_content` targeting exact anchors to avoid wiping existing implementations.
+- **Never commit `.env`**: `.gitignore` excludes `.env`, runtime databases, session logs, and cache files.
+- **Non-Blocking Verification**: Follows `AGENTS.md` directives to validate apps with non-blocking commands (`npm run build`, `npx tsc --noEmit`, `pytest`) rather than hanging dev servers.
+- **Surgical Edits**: Uses targeted line-range replacements to prevent regressions and preserve existing functionality.
 
 ---
 
-## 🤝 The Do'ers Organization
+## 🤝 Contributing
 
-Maintained by **The-Do-ers** team.
-- Organization: [https://github.com/The-Do-ers](https://github.com/The-Do-ers)
-- Contributing: Fork the repository, create a feature branch, and submit a pull request.
+1. Fork the repository: [https://github.com/zafrose3/CodeSalt](https://github.com/zafrose3/CodeSalt)
+2. Create a feature branch (`git checkout -b feat/my-feature`)
+3. Commit your changes and open a Pull Request.
